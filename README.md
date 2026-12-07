@@ -131,7 +131,7 @@ Right-click him, or click Pug's face in the menu bar at the top of the screen.
 | Stash… | Pictures and files you left with him (see below) |
 | SAT Math… | Practice by lesson, today's 5, the mistakes to redo, and a tutor for your own screenshots (see below) |
 | Ask the tutor about the copied picture | Sends a screenshot you copied straight to the tutor (shows only when there is one) |
-| Leave the clipboard with Pug | Keeps the picture or file you copied (shows only when there is one) |
+| Leave the copied picture with Pug | Keeps the picture you copied (says **Leave the clipboard with Pug** for a file, text or link; shows only when you copied something) |
 | Sleep now / Wake up | Send him to bed, or wake him |
 | Size | Small · Medium · Large |
 | Work or sleep when left alone | After 1 · 3 · 5 · 10 · 30 min |
@@ -175,7 +175,9 @@ With an API key (the link under the chat), the answers come right in the window 
 
 ## Leave things with him
 
-Take a screenshot and drag the little preview from the corner of the screen onto Pug, or drag pictures and files from Finder, a website or a chat. Text (a tracking number, an address) becomes a yellow note, and a web link is kept as a link. He keeps a copy and says so. Copied a screenshot instead (Control-Shift-Command-4)? Menu → **Leave the clipboard with Pug**.
+Take a screenshot and drag the little preview from the corner of the screen onto Pug, or drag pictures and files from Finder, a website or a chat. Text (a tracking number, an address) becomes a yellow note, and a web link is kept as a link. He keeps a copy and says so.
+
+Or copy and paste: copy a picture (Command-C, or Control-Shift-Command-4 for a screenshot), then right-click Pug → **Leave the copied picture with Pug**. You can also open **Stash…** and press **Paste** or Command-V. Files, text and links work the same way.
 
 To get them back, menu → **Stash…**:
 

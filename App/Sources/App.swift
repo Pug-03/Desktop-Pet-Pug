@@ -443,7 +443,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if NSImage(pasteboard: .general) != nil {
             add(L.t(Tutor.hasKey ? "Ask the tutor about the copied picture" : "Ask Claude about the copied picture (free)"), #selector(askClipboard))
         }
-        if StashStore.canTake(.general) { add(L.t("Leave the clipboard with Pug"), #selector(stashClipboard)) }
+        if StashStore.canTake(.general) {
+            add(L.t(StashStore.hasPicture(.general) ? "Leave the copied picture with Pug" : "Leave the clipboard with Pug"), #selector(stashClipboard))
+        }
         let asleep: [PetState] = [.sleeping, .deskSleeping, .yawning, .rubbing, .sittingDown]
         if asleep.contains(engine.state) { add(L.t("Wake up"), #selector(wake)) } else { add(L.t("Sleep now"), #selector(sleepNow)) }
         m.addItem(.separator())

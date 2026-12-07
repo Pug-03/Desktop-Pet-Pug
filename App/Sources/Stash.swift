@@ -26,6 +26,15 @@ final class StashStore {
         pb.canReadObject(forClasses: [NSURL.self, NSFilePromiseReceiver.self, NSImage.self, NSString.self], options: [:])
     }
 
+    /// Whether `take` would bring in a picture. Files are judged by their type, because Finder
+    /// also puts a copied file's icon on the pasteboard.
+    static func hasPicture(_ pb: NSPasteboard) -> Bool {
+        if let urls = pb.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL], !urls.isEmpty {
+            return urls.allSatisfy { UTType(filenameExtension: $0.pathExtension)?.conforms(to: .image) ?? false }
+        }
+        return pb.canReadObject(forClasses: [NSImage.self], options: nil)
+    }
+
     static func isNote(_ url: URL) -> Bool { url.pathExtension == "txt" }
     static func isLink(_ url: URL) -> Bool { url.pathExtension == "webloc" }
 
@@ -141,7 +150,7 @@ final class StashWindow: NSObject, NSWindowDelegate {
         scroll.drawsBackground = true
         scroll.backgroundColor = StashShelf.bg
         window.contentView = scroll
-        window.minSize = CGSize(width: 360, height: 300)
+        window.minSize = CGSize(width: 460, height: 300)
         window.isReleasedWhenClosed = false
         window.center()
         shelf.frame = CGRect(origin: .zero, size: scroll.contentSize)
@@ -177,13 +186,17 @@ final class StashShelf: NSView, NSDraggingSource {
     private var selected: URL?
     private var downAt: (point: CGPoint, item: URL)?
     private var dropping = false
+    private let pasteButton = PasteButton(title: L.t("Paste"), target: nil, action: #selector(paste(_:)))
 
-    private let tile = CGSize(width: 132, height: 150), gap: CGFloat = 18, top: CGFloat = 92, side: CGFloat = 22
+    private let tile = CGSize(width: 132, height: 150), gap: CGFloat = 18, top: CGFloat = 112, side: CGFloat = 22
 
     init(store: StashStore) {
         self.store = store
         super.init(frame: .zero)
         registerForDraggedTypes(StashStore.dropTypes)
+        pasteButton.target = self
+        pasteButton.isBordered = false
+        addSubview(pasteButton)
     }
     required init?(coder: NSCoder) { fatalError() }
 
@@ -210,7 +223,10 @@ final class StashShelf: NSView, NSDraggingSource {
                width: tile.width, height: tile.height)
     }
 
+    private var head: CGRect { CGRect(x: side - 4, y: 16, width: bounds.width - side * 2 + 8, height: 78) }
+
     private func relayout() {
+        pasteButton.frame = CGRect(x: head.maxX - 104, y: head.midY - 18, width: 88, height: 36)
         let rows = (items.count + columns - 1) / columns
         let h = max(top + CGFloat(rows) * (tile.height + gap) + gap, enclosingScrollView?.contentSize.height ?? 0)
         if abs(frame.height - h) > 0.5 { super.setFrameSize(CGSize(width: frame.width, height: h)) }
@@ -230,12 +246,12 @@ final class StashShelf: NSView, NSDraggingSource {
 
     // MARK: drawing
 
-    private func pixelBox(_ r: CGRect, fill: NSColor, line: CGFloat = 3, shadow: Bool = true) {
+    fileprivate static func pixelBox(_ r: CGRect, fill: NSColor, line: CGFloat = 3, shadow: Bool = true) {
         if shadow {
             NSColor(calibratedRed: 0.122, green: 0.176, blue: 0.251, alpha: 0.2).setFill()
             r.offsetBy(dx: line * 2, dy: line * 2).insetBy(dx: line, dy: line).fill()
         }
-        Self.ink.setFill()
+        ink.setFill()
         r.insetBy(dx: line, dy: 0).fill()
         r.insetBy(dx: 0, dy: line).fill()
         fill.setFill()
@@ -253,17 +269,16 @@ final class StashShelf: NSView, NSDraggingSource {
             }
         }
 
-        let head = CGRect(x: side - 4, y: 16, width: bounds.width - side * 2 + 8, height: 58)
-        pixelBox(head, fill: dropping ? Self.accent.blended(withFraction: 0.75, of: .white)! : Self.paper, line: 4)
+        Self.pixelBox(head, fill: dropping ? Self.accent.blended(withFraction: 0.75, of: .white)! : Self.paper, line: 4)
         let title = L.t("Things you left with Pug") + (items.isEmpty ? "" : "  (\(items.count))")
         (title as NSString).draw(at: CGPoint(x: head.minX + 16, y: head.minY + 9),
                                  withAttributes: [.font: Self.font(18, bold: true), .foregroundColor: Self.ink])
-        let hint = L.t("Drop pictures, files, text or links on Pug or here. Drag them out to use them; double-click to open.")
-        (hint as NSString).draw(in: CGRect(x: head.minX + 16, y: head.minY + 33, width: head.width - 32, height: 20),
+        let hint = L.t("Paste (Command-V) or drop things here. Drag them out; double-click to open.")
+        (hint as NSString).draw(in: CGRect(x: head.minX + 16, y: head.minY + 33, width: head.width - 136, height: 38),
                                 withAttributes: [.font: Self.font(12), .foregroundColor: Self.muted])
 
         if items.isEmpty {
-            let msg = L.t("Nothing here yet. Take a screenshot and drag it onto Pug.") as NSString
+            let msg = L.t("Nothing here yet. Copy a picture, then press Paste.") as NSString
             let a: [NSAttributedString.Key: Any] = [.font: Self.font(15), .foregroundColor: Self.muted]
             let w = msg.size(withAttributes: a).width
             msg.draw(at: CGPoint(x: (bounds.width - w) / 2, y: top + 60), withAttributes: a)
@@ -276,7 +291,7 @@ final class StashShelf: NSView, NSDraggingSource {
             let r = rect(i)
             guard r.intersects(dirty) else { continue }
             let note = StashStore.isNote(url)
-            pixelBox(r, fill: url == selected ? Self.accent.blended(withFraction: 0.7, of: .white)! : note ? Self.sticky : Self.paper)
+            Self.pixelBox(r, fill: url == selected ? Self.accent.blended(withFraction: 0.7, of: .white)! : note ? Self.sticky : Self.paper)
             let pic = CGRect(x: r.minX + 12, y: r.minY + 12, width: r.width - 24, height: r.height - 48)
             if note || StashStore.isLink(url) {
                 // a note shows its words, a link its address
@@ -362,7 +377,7 @@ final class StashShelf: NSView, NSDraggingSource {
 
     // Cmd-C copies the selected one, Cmd-V leaves the clipboard here, Delete moves it to the Bin
     @objc func copy(_ sender: Any?) { selected.map(copy) }
-    @objc func paste(_ sender: Any?) { store.take(.general) { _ in } }
+    @objc func paste(_ sender: Any?) { store.take(.general) { if $0 == 0 { NSSound.beep() } } }
     override func keyDown(with event: NSEvent) {
         if [51, 117].contains(event.keyCode), let s = selected { store.remove(s) } else { super.keyDown(with: event) }
     }
@@ -380,5 +395,15 @@ final class StashShelf: NSView, NSDraggingSource {
         dropping = false
         store.take(sender.draggingPasteboard) { _ in }
         return true
+    }
+
+    /// The Paste button, framed like the tiles.
+    private final class PasteButton: NSButton {
+        override func draw(_ dirty: NSRect) {
+            StashShelf.pixelBox(bounds, fill: accent.blended(withFraction: isHighlighted ? 0.3 : 0.65, of: .white)!, shadow: false)
+            let a: [NSAttributedString.Key: Any] = [.font: StashShelf.font(14, bold: true), .foregroundColor: ink]
+            let s = (title as NSString).size(withAttributes: a)
+            (title as NSString).draw(at: CGPoint(x: (bounds.width - s.width) / 2, y: (bounds.height - s.height) / 2), withAttributes: a)
+        }
     }
 }

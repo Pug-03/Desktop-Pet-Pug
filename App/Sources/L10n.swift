@@ -24,12 +24,13 @@ enum L {
         "Claude is busy right now. Try again in a minute.": "ตอนนี้ Claude ยุ่งอยู่ ลองใหม่อีกนาทีนึง",
         "Claude couldn't answer that one. Try another screenshot.": "ข้อนี้ Claude ตอบไม่ได้ ลองแคปรูปใหม่ดู",
         "Something went wrong. Try again.": "มีอะไรผิดพลาด ลองใหม่อีกครั้ง",
+        "Leave the copied picture with Pug": "ฝากรูปที่คัดลอกไว้",
         "Leave the clipboard with Pug": "ฝากของในคลิปบอร์ด",
         "Stash": "ของที่ฝากไว้",
         "Things you left with Pug": "ของที่ฝากไว้กับ Pug",
-        "Drop pictures, files, text or links on Pug or here. Drag them out to use them; double-click to open.":
-            "ลากรูป ไฟล์ ข้อความ หรือลิงก์ มาวางบนน้องหรือตรงนี้ ลากออกไปใช้ได้เลย ดับเบิลคลิกเพื่อเปิด",
-        "Nothing here yet. Take a screenshot and drag it onto Pug.": "ยังไม่มีอะไรเลย ลองแคปหน้าจอแล้วลากมาวางบนน้องดูสิ",
+        "Paste (Command-V) or drop things here. Drag them out; double-click to open.":
+            "คัดลอกแล้วกดวาง (Command-V) หรือลากมาวางตรงนี้ ลากออกไปใช้ได้เลย ดับเบิลคลิกเพื่อเปิด",
+        "Nothing here yet. Copy a picture, then press Paste.": "ยังไม่มีอะไรเลย ลองคัดลอกรูปแล้วกดวางดูสิ",
         "Open": "เปิด",
         "Note": "โน้ต",
         "Show in Finder": "แสดงใน Finder",
